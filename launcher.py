@@ -210,6 +210,20 @@ RAISIN_INFO = dict(msg="¡Hoy es el Día de la Pasa!",
                            "¿Uva? No, no me recuerdo."])
 
 
+MUSIC_BY_ACC = {      # canción según la festividad; el resto de los días suena music.mp3
+    "santa": "music_holiday.mp3", "party": "music_holiday.mp3", "crown": "music_holiday.mp3",
+    "witch": "music_halloween.mp3", "marigold": "music_halloween.mp3",
+}
+
+
+def music_path():
+    name = "music.mp3"
+    if HOLIDAY and not RAISIN_DAY:
+        name = MUSIC_BY_ACC.get(HOLIDAY["acc"], name)
+    path = os.path.join(RES_DIR, name)
+    return path if os.path.exists(path) else os.path.join(RES_DIR, "music.mp3")
+
+
 def init_festive():
     global TODAY, HOLIDAY, RAISIN_DAY
     TODAY = current_date()
@@ -773,7 +787,7 @@ class App:
         self.worker_running = False
 
         self.settings = load_settings()
-        self.music = Music(os.path.join(RES_DIR, "music.mp3"), float(CFG.get("music_volume", 0.4)))
+        self.music = Music(music_path(), float(CFG.get("music_volume", 0.4)))
         self.music.set_muted(bool(self.settings.get("muted", False)))
         self.draw_mute_button()
         self.draw_full_button()
@@ -1216,7 +1230,7 @@ class App:
             self.root.after(1000, self.watch_game)
             return
         self.game_proc = None
-        self.music = Music(os.path.join(RES_DIR, "music.mp3"), float(CFG.get("music_volume", 0.4)))
+        self.music = Music(music_path(), float(CFG.get("music_volume", 0.4)))
         self.music.set_muted(bool(self.settings.get("muted", False)))
         self.draw_mute_icon()
         self.root.deiconify()                # el juego se cerró: vuelve el launcher
