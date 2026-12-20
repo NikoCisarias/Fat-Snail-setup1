@@ -1,0 +1,32 @@
+name: Crear instalador
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ordenar archivos en la carpeta assets
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path assets | Out-Null
+          Get-ChildItem -File | Where-Object { $_.Extension -in '.gif','.png','.mp3','.ico' } | Move-Item -Destination assets -Force
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt pyinstaller
+      - name: Compilar Launcher.exe
+        run: pyinstaller --noconfirm --onedir --noconsole --noupx --icon assets/icon.ico --version-file version_info.txt --add-data "assets;assets" --name Launcher launcher.py
+      - name: Agregar config.json
+        run: copy config.json dist\Launcher\config.json
+      - name: Instalar Inno Setup
+        run: choco install innosetup -y --no-progress
+      - name: Crear instalador
+        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FatSnail-Setup
+          path: installer/FatSnail-Setup.exe
